@@ -1,5 +1,5 @@
 /*!
- * snicker-ui.js v1.0.0 — shared UI helpers for Brad Stefanov (snicker02) apps
+ * snicker-ui.js v1.0.1 — shared UI helpers for Brad Stefanov (snicker02) apps
  * MIT License — Copyright (c) 2026 Brad Stefanov (snicker02)
  *
  * 1. UI themes (Default / Dark / Grey / Midnight / Light / Sepia / Contrast).
@@ -7,8 +7,8 @@
  *    own stylesheets (never canvases, images, video or inline swatch styles).
  *    The choice is stored once for the whole snicker02.github.io origin, so
  *    picking a theme in one app applies it in all of them.
- * 2. Export naming. Every image download (png/jpg/webp/gif/bmp/tif/avif) is
- *    renamed to "<App> YYMMDDHHmm.<ext>", e.g. "Campfire 2611292342.png".
+ * 2. Export naming. Every image or video download (png/jpg/webp/gif/bmp/tif/
+ *    avif, webm/mp4/mov/m4v/mkv) is renamed to "<App> YYMMDDHHmm.<ext>", e.g. "Campfire 2611292342.png".
  *    Several exports in the same minute get " 2", " 3"... appended.
  *
  * Per-app hooks (all optional):
@@ -226,7 +226,7 @@
   }
 
   /* ---------------- export naming ---------------- */
-  var IMG_EXT = /\.(png|jpe?g|webp|gif|bmp|tiff?|avif)$/i;
+  var IMG_EXT = /\.(png|jpe?g|webp|gif|bmp|tiff?|avif|webm|mp4|mov|m4v|mkv)$/i;
   function appName() {
     var m = document.querySelector('meta[name="application-name"]');
     var n = (m && m.content) || document.title.split(/\s+[—–|:-]\s+/)[0] || 'image';
@@ -234,18 +234,19 @@
   }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function stamp(d) { d = d || new Date(); return pad(d.getFullYear() % 100) + pad(d.getMonth() + 1) + pad(d.getDate()) + pad(d.getHours()) + pad(d.getMinutes()); }
-  var lastStamp = '', count = 0;
+  var counts = {};   // per minute AND per extension, so a WebM and its MP4 share one name
   function fileName(ext) {
     ext = String(ext || 'png').replace(/^\./, '').toLowerCase();
-    var s = stamp();
-    if (s === lastStamp) count++; else { lastStamp = s; count = 1; }
+    var s = stamp(), k = s + '.' + ext;
+    if (!counts[k]) counts = (function (o) { for (var q in o) if (q.slice(0, s.length) === s) return o; return {}; })(counts);
+    var count = counts[k] = (counts[k] || 0) + 1;
     return appName() + ' ' + s + (count > 1 ? ' ' + count : '') + '.' + ext;
   }
   function renameAnchor(a) {
     if (!a || !a.hasAttribute || !a.hasAttribute('download') || a.__snickerNamed) return;
     var n = a.getAttribute('download') || '', ext = IMG_EXT.exec(n);
     if (!ext && !n) { // download="" with a data:image/ or image blob href
-      var h = a.getAttribute('href') || '', m = /^data:image\/(png|jpeg|webp|gif|bmp|avif)/i.exec(h);
+      var h = a.getAttribute('href') || '', m = /^data:(?:image|video)\/(png|jpeg|webp|gif|bmp|avif|webm|mp4)/i.exec(h);
       if (m) ext = [0, m[1].replace('jpeg', 'jpg')];
     }
     if (!ext) return;
@@ -286,6 +287,6 @@
   watch();
   window.addEventListener('storage', function (e) { if (e.key === KEY && byId[e.newValue]) { current = e.newValue; apply(); } });
 
-  window.SnickerUI = { version: '1.0.0', themes: THEMES.map(function (t) { return { id: t.id, label: t.label }; }),
+  window.SnickerUI = { version: '1.0.1', themes: THEMES.map(function (t) { return { id: t.id, label: t.label }; }),
     setTheme: setTheme, getTheme: function () { return current; }, fileName: fileName, stamp: stamp, appName: appName, refresh: function () { apply(); } };
 })();
