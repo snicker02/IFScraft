@@ -153,7 +153,6 @@ function refreshAll() {
   $('bgSel').value = String(state.bg);
   $('fovRange').value = state.fov;
   $('fovVal').textContent = Math.round(state.fov * 57.3) + '\u00b0';
-  $('themeSel').value = String(state.theme);
   $('mcVerSel').value = String(state.mcVer);
   $('beVerSel').value = state.beVer;
   $('beIdSel').value = state.beIds;
@@ -279,7 +278,8 @@ const stackCallbacks = {
 /* ── theme ────────────────────────────────────────────────────────────────────────────── */
 
 function applyTheme() {
-  document.body.className = ['', 'theme-grey', 'theme-light'][state.theme | 0] || '';
+  // UI theme now comes from the shared snicker-ui.js picker; keep the app's own CSS on its dark base
+  document.body.classList.remove('theme-grey', 'theme-light');
 }
 
 /* ── wiring ───────────────────────────────────────────────────────────────────────────── */
@@ -349,7 +349,6 @@ function wire() {
     $('fovVal').textContent = Math.round(state.fov * 57.3) + '\u00b0';
     dirty = true;
   };
-  $('themeSel').onchange = e => { state.theme = +e.target.value; applyTheme(); };
 
   $('newBtn').onclick = () => {
     history.push(state);

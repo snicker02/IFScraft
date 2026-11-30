@@ -218,7 +218,9 @@ label.chk input{margin:0;width:auto;flex:0 0 auto}
 @media (prefers-reduced-motion:reduce){#panel,#panelR,#toggle,#toggleR,#hud{transition:none}}
 @media (max-width:1180px){#panel,#panelR{width:min(88vw,308px)}}
 </style>
-  <!-- GoatCounter analytics (privacy-friendly, no cookies) -->
+  <meta name="application-name" content="IFScraft">
+<script src="snicker-ui.js?v=1.0.0"></script>
+<!-- GoatCounter analytics (privacy-friendly, no cookies) -->
   <script data-goatcounter="https://snicker02.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -235,9 +237,7 @@ label.chk input{margin:0;width:auto;flex:0 0 auto}
   <button id="redoBtn" title="Redo (Ctrl+Shift+Z)">&#8631;</button>
   <button id="panelsBtn" title="Hide / show panels (H)">&#9776;</button>
   <button id="helpBtn" title="Guide (?)">?</button>
-  <select id="themeSel" title="Interface theme">
-    <option value="0">Dark</option><option value="1">Grey</option><option value="2">Light</option>
-  </select>
+  <span data-snicker-theme></span>
   <span class="khint"><b>click</b> place &middot; <b>shift-click</b> remove &middot;
     <b>drag</b> orbit &middot; <b>1-8</b> material &middot; <b>Tab</b> seed/result</span>
 </div>
