@@ -26,7 +26,7 @@ import { MAP_PRESETS, DEFAULT_MAP, matchByColour, isDefaultMap } from './engine/
 import { el, buildSwatches, buildStack, buildBlockMap, blockMapSummary,
          HELP_HTML } from './engine/ui.js';
 
-export const BUILD = '0.9.0';
+export const BUILD = '1.0.0';
 console.log('%c[ifscraft] build ' + BUILD, 'color:#8ab8ff');
 
 const $ = id => document.getElementById(id);
@@ -182,6 +182,7 @@ function refreshPanels() {
     ' cells' + (stopped.length ? '<br>stopped: ' + stopped[0].stopped : '');
   $('undoBtn').disabled = !history.canUndo;
   $('redoBtn').disabled = !history.canRedo;
+  if (window.__kit) window.__kit.syncHistory();
   refreshStats();
 }
 
@@ -785,6 +786,14 @@ function flyStep(dt) {
 /* ── frame ────────────────────────────────────────────────────────────────────────────── */
 
 function resize() {
+  const stage = $('stage');
+  if (stage.parentElement && stage.parentElement.closest('.sk-view')) {   // snicker-kit: the canvas fills the kit's view
+    const r = stage.getBoundingClientRect();
+    canvas.style.left = '0px';
+    renderer.resize(Math.max(80, r.width), Math.max(80, r.height), Math.min(window.devicePixelRatio || 1, 2));
+    dirty = true;
+    return;
+  }
   const leftHidden = $('panel').classList.contains('hidden');
   const rightHidden = $('panelR').classList.contains('hidden');
   const L = leftHidden ? 0 : $('panel').offsetWidth;
@@ -813,6 +822,25 @@ function renderFrame() {
     cursorRemove: cursorRemove
   });
 }
+
+// snicker-kit (kit-glue.js) builds the desktop palettes and the phone tabs from this
+window.ifscraftKit = {
+  resize: () => resize(),
+  size: () => ({ w: canvas.width, h: canvas.height }),
+  maxDim: () => { const g = renderer.gl; return Math.min(g.getParameter(g.MAX_VIEWPORT_DIMS)[0], g.getParameter(g.MAX_RENDERBUFFER_SIZE), 8192); },
+  /** Render the current view at w × h into a 2D canvas, then put the view back. */
+  exportCanvas(w, h) {
+    const ow = canvas.width, oh = canvas.height, sw = canvas.style.width, sh = canvas.style.height;
+    renderer.resize(w, h, 1);
+    renderFrame();
+    const out = document.createElement('canvas'); out.width = w; out.height = h;
+    out.getContext('2d').drawImage(canvas, 0, 0);
+    canvas.width = ow; canvas.height = oh; canvas.style.width = sw; canvas.style.height = sh;
+    dirty = true;
+    return out;
+  },
+  name: () => slug($('nameInput').value.trim() || 'ifscraft'),
+};
 
 let last = performance.now();
 function loop(now) {

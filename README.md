@@ -195,6 +195,18 @@ so winding is correct by construction rather than by a table someone has to keep
 Minecraft-style vertex ambient occlusion with the diagonal flip, baked into the vertex alpha and
 mixed by a shader uniform — toggling AO costs a uniform, not a remesh.
 
+## Desktop and phone controls (1.0.0)
+
+IFScraft uses the shared snicker02 desktop controls (snicker-kit). A section rail on the left opens Editing, Material,
+Seed, Stack, Presets, Budget, View, Save & export and Shape as floating palettes over the view; star any field to keep it
+on the strip at the bottom. The top bar holds Theme, Open (.json), Export (the current view at any width × height,
+PNG/JPG/WebP), Undo/Redo, Reset (New), Frame, Orbit/flight, Guide, search and Fullscreen. On phones the kit docks the view
+with one tab per section (IFScraft had no phone layout before).
+
+### Changelog
+
+- **1.0.0** — Shared desktop controls (snicker-kit) and a phone layout; Export menu replaces save .png.
+
 ## Interaction
 
 Click places, shift-click removes. Picking is a DDA walk of the cell set, not a mesh test.
