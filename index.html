@@ -217,7 +217,18 @@ label.chk input{margin:0;width:auto;flex:0 0 auto}
 #boot.done{display:none}
 @media (prefers-reduced-motion:reduce){#panel,#panelR,#toggle,#toggleR,#hud{transition:none}}
 @media (max-width:1180px){#panel,#panelR{width:min(88vw,308px)}}
+
+/* snicker-kit (kit-glue.js): #stage (the canvas) is the kit's view; each panel group is a palette on desktop and a
+   tab on phones */
+.sk-view > #stage{position:absolute;inset:0}
+#stage > #c{position:absolute;top:0;left:0}
+#stage > #hud{position:absolute;left:10px;bottom:8px}
+#stage > #status{position:absolute}
+#stage > #boot{position:absolute}
+.sk-legacy .note,.sk-legacy .swatches,.sk-legacy .seg,.sk-legacy .bar,.sk-legacy #stack,.sk-legacy #blockMap,.sk-legacy h2,.sk-legacy .row{grid-column:1/-1}
 </style>
+<link rel="stylesheet" href="https://snicker02.github.io/snicker-kit.css">
+<script src="https://snicker02.github.io/snicker-kit.js"></script>
   <meta name="application-name" content="IFScraft">
 <script src="snicker-ui.js?v=1.0.1"></script>
 <!-- GoatCounter analytics (privacy-friendly, no cookies) -->
@@ -245,8 +256,10 @@ label.chk input{margin:0;width:auto;flex:0 0 auto}
 <div id="help"><div class="doc" id="helpDoc"></div></div>
 <button id="helpClose" style="display:none">close</button>
 
+<div id="stage">
 <canvas id="c"></canvas>
 <div id="boot">B U I L D I N G &nbsp; L A T T I C E</div>
+</div>
 
 <div id="panel">
   <div class="ptitle">Build</div>
@@ -406,6 +419,7 @@ label.chk input{margin:0;width:auto;flex:0 0 auto}
 <div id="hud"></div>
 <div id="status"></div>
 
-<script type="module" src="./main.js"></script>
+<script type="module" src="./main.js?v=1.0.0"></script>
+<script type="module" src="./kit-glue.js?v=1.0.0"></script>
 </body>
 </html>
