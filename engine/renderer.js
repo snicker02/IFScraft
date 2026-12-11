@@ -80,10 +80,12 @@ export function createRenderer(canvas) {
   }) || canvas.getContext('experimental-webgl');
   if (!gl) throw new Error('WebGL 1 is not available in this browser.');
 
-  const solid = program(gl, SOLID_VS, SOLID_FS);
-  const line = program(gl, LINE_VS, LINE_FS);
+  let solid, line, S, L, dyn;
+  function initGL() {
+  solid = program(gl, SOLID_VS, SOLID_FS);
+  line = program(gl, LINE_VS, LINE_FS);
 
-  const S = {
+  S = {
     aPos: gl.getAttribLocation(solid, 'aPos'),
     aNorm: gl.getAttribLocation(solid, 'aNorm'),
     aCol: gl.getAttribLocation(solid, 'aCol'),
@@ -96,20 +98,24 @@ export function createRenderer(canvas) {
     uFogD: gl.getUniformLocation(solid, 'uFogD'),
     uAOMix: gl.getUniformLocation(solid, 'uAOMix')
   };
-  const L = {
+  L = {
     aPos: gl.getAttribLocation(line, 'aPos'),
     uVP: gl.getUniformLocation(line, 'uVP'),
     uColor: gl.getUniformLocation(line, 'uColor')
   };
 
-  let chunks = [];            // { vbo, ibo, count }
-  const dyn = gl.createBuffer();
-  let gridMinor = null, gridMajor = null, axes = null;
-
+  dyn = gl.createBuffer();
   gl.enable(gl.DEPTH_TEST);
   gl.enable(gl.CULL_FACE);
   gl.cullFace(gl.BACK);
   gl.frontFace(gl.CCW);
+  }
+  initGL();
+
+  let chunks = [];            // { vbo, ibo, count }
+  let gridMinor = null, gridMajor = null, axes = null;
+  let gridArgs = [48, 8], lastMesh = null, lost = false;
+  let api = null;
 
   function lineBuffer(arr) {
     const b = gl.createBuffer();
@@ -119,6 +125,7 @@ export function createRenderer(canvas) {
   }
 
   function buildGrid(extent, majorEvery) {
+    gridArgs = [extent, majorEvery];
     const minor = [], major = [];
     for (let i = -extent; i <= extent; i++) {
       const t = (i % majorEvery === 0) ? major : minor;
@@ -131,9 +138,24 @@ export function createRenderer(canvas) {
   }
   buildGrid(48, 8);
 
-  axes = lineBuffer([0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 6]);
+  const AXES = [0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 6];
+  axes = lineBuffer(AXES);
+
+  // GPU context loss (phones reclaim it when the tab is backgrounded): stop drawing,
+  // then rebuild programs and buffers and re-upload the current mesh on restore.
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; });
+  canvas.addEventListener('webglcontextrestored', () => {
+    initGL();
+    gridMinor = null; chunks = [];
+    buildGrid(gridArgs[0], gridArgs[1]);
+    axes = lineBuffer(AXES);
+    setMesh(lastMesh);
+    lost = false;
+    if (api && api.onrestore) api.onrestore();
+  });
 
   function setMesh(mesh) {
+    lastMesh = mesh;
     for (const c of chunks) { gl.deleteBuffer(c.vbo); gl.deleteBuffer(c.ibo); }
     chunks = [];
     if (!mesh) return;
@@ -176,6 +198,7 @@ export function createRenderer(canvas) {
   }
 
   function render(vp, eye, opts) {
+    if (lost) return;
     const o = opts || {};
     const bgi = BACKGROUNDS[(o.bg | 0) % BACKGROUNDS.length];
     const vpf = new Float32Array(vp);
@@ -257,8 +280,9 @@ export function createRenderer(canvas) {
     }
   }
 
-  return {
+  api = {
     gl, canvas, setMesh, resize, render, buildGrid,
     get drawCalls() { return chunks.length; }
   };
+  return api;
 }

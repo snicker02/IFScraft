@@ -41,7 +41,7 @@ function start() {
   const order = ['Editing', 'Material', 'Seed', 'Stack', 'Presets', 'Budget', 'View', 'Save & export', 'Shape'];
   sections.sort((a, b) => order.indexOf(a.title) - order.indexOf(b.title));
   const kit = window.SnickerKit.create({
-    app: 'IFScraft', version: '1.0.0',
+    app: 'IFScraft', version: '1.0.1',
     viewer: $('stage'),
     sections,
     presets: false,
