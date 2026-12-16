@@ -205,6 +205,7 @@ with one tab per section (IFScraft had no phone layout before).
 
 ### Changelog
 
+- **1.0.1** — Survives GPU context loss: the 3D view rebuilds its programs and re-uploads the build when the browser restores the context (common on phones after switching apps).
 - **1.0.0** — Shared desktop controls (snicker-kit) and a phone layout; Export menu replaces save .png.
 
 ## Interaction
